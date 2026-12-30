@@ -38,9 +38,10 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun GateScreen(vm: GateViewModel, onSettings: () -> Unit) {
+fun GateScreen(vm: GateViewModel, onSettings: () -> Unit, onScan: () -> Unit, focusOnEntry: Boolean) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // No keyboard when returning with a scan, or it would cover the result
+    LaunchedEffect(Unit) { if (focusOnEntry) focus.requestFocus() }
     val keyboard = LocalSoftwareKeyboardController.current
     val scroll = rememberScrollState()
     val search = {
@@ -101,7 +102,8 @@ fun GateScreen(vm: GateViewModel, onSettings: () -> Unit) {
                 Text("  Search")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton({}, Modifier.weight(1f), enabled = false) { Text("Scan (phase 5)") }
+                OutlinedButton({ keyboard?.hide(); onScan() }, Modifier.weight(1f),
+                    enabled = vm.busy == null) { Text("Scan") }
                 TextButton(vm::clear, Modifier.weight(1f), enabled = vm.busy == null) { Text("Clear") }
             }
             val offline = (vm.result as? LookupResult.Failed)?.code == "NETWORK"

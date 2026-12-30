@@ -39,6 +39,19 @@ class GateViewModel(
         field = clean
     }
 
+    fun onScanned(code: String) {
+        if (busy != null) return
+        val id = code.trim()
+        // Never strip characters out of a foreign code to manufacture an ID
+        if (id.length > 20 || id.isEmpty() || !id.all { it.isLetterOrDigit() }) {
+            clear()
+            result = LookupResult.Failed("INVALID_INPUT", "This code is not a National ID.")
+            return
+        }
+        onInput(TextFieldValue(id))
+        search()
+    }
+
     fun clear() {
         field = TextFieldValue()
         reset()
