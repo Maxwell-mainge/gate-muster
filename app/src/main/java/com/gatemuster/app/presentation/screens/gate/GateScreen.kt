@@ -13,13 +13,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.gatemuster.app.domain.model.LookupResult
+import com.gatemuster.app.presentation.components.ResultCard
+import com.gatemuster.app.presentation.theme.StatusBlocked
+import com.gatemuster.app.presentation.viewmodel.GateViewModel
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-/** Phase 1 placeholder: proves the theme and live clock work. */
 @Composable
-fun GateScreen(onSettings: () -> Unit) {
+fun GateScreen(vm: GateViewModel, onSettings: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
     val now by produceState(LocalDateTime.now()) {
         while (true) {
             delay(1000)
@@ -43,7 +62,45 @@ fun GateScreen(onSettings: () -> Unit) {
             IconButton(onSettings) { Icon(Icons.Filled.Settings, "Settings") }
         }
         Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.primary))
-        Text("DEMO: simulated data, nothing is sent to a server.", Modifier.padding(20.dp),
-            color = MaterialTheme.colorScheme.primary)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding()
+                .navigationBarsPadding().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("DEMO: simulated data", color = MaterialTheme.colorScheme.primary)
+            Text("Employee Verification", style = MaterialTheme.typography.titleLarge)
+            Text("Enter or scan the employee's National ID.")
+            OutlinedTextField(
+                vm.field, vm::onInput, Modifier.fillMaxWidth().focusRequester(focus),
+                singleLine = true,
+                textStyle = TextStyle(fontSize = 24.sp, textAlign = TextAlign.Center),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Search
+                ),
+                keyboardActions = KeyboardActions(onSearch = { vm.search() })
+            )
+            Button(vm::search, Modifier.fillMaxWidth().height(52.dp), enabled = !vm.loading,
+                shape = MaterialTheme.shapes.medium) {
+                Icon(Icons.Filled.Search, null)
+                Text("  Search")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton({}, Modifier.weight(1f), enabled = false) { Text("Scan (phase 5)") }
+                TextButton(vm::clear, Modifier.weight(1f), enabled = !vm.loading) { Text("Clear") }
+            }
+            val offline = (vm.result as? LookupResult.Failed)?.code == "NETWORK"
+            Text(
+                when {
+                    vm.loading -> "Looking up employee"
+                    offline -> "Connection error"
+                    else -> "Ready for next casual"
+                },
+                color = if (offline) StatusBlocked else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            vm.result?.let { ResultCard(it) }
+        }
     }
 }

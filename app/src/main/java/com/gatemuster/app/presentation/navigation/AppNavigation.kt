@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import com.gatemuster.app.di.AppContainer
 import com.gatemuster.app.presentation.screens.gate.GateScreen
 import com.gatemuster.app.presentation.screens.settings.SettingsScreen
+import com.gatemuster.app.presentation.viewmodel.GateViewModel
 import com.gatemuster.app.presentation.viewmodel.SettingsViewModel
 
 @Composable
@@ -19,7 +20,12 @@ fun AppNavigation(container: AppContainer) {
     }
     val nav = rememberNavController()
     NavHost(nav, startDestination = start ?: return) {
-        composable("gate") { GateScreen(onSettings = { nav.navigate("settings") { launchSingleTop = true } }) }
+        composable("gate") {
+            val vm: GateViewModel = viewModel(factory = viewModelFactory {
+                initializer { GateViewModel(container.repository) }
+            })
+            GateScreen(vm, onSettings = { nav.navigate("settings") { launchSingleTop = true } })
+        }
         composable("settings") {
             val vm: SettingsViewModel = viewModel(factory = viewModelFactory {
                 initializer { SettingsViewModel(container.settings, container.repository) }
