@@ -6,7 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.gatemuster.app.presentation.screens.gate.GateScreen
+import com.gatemuster.app.di.AppContainer
+import com.gatemuster.app.presentation.navigation.AppNavigation
 import com.gatemuster.app.presentation.theme.GateMusterTheme
 
 class MainActivity : ComponentActivity() {
@@ -14,6 +15,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        setContent { GateMusterTheme { GateScreen() } }
+        val container = AppContainer(this)
+        setContent { GateMusterTheme { AppNavigation(container) } }
     }
 }

@@ -2,6 +2,10 @@ package com.gatemuster.app.presentation.screens.gate
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -15,7 +19,7 @@ import java.time.format.DateTimeFormatter
 
 /** Phase 1 placeholder: proves the theme and live clock work. */
 @Composable
-fun GateScreen() {
+fun GateScreen(onSettings: () -> Unit) {
     val now by produceState(LocalDateTime.now()) {
         while (true) {
             delay(1000)
@@ -36,8 +40,10 @@ fun GateScreen() {
             }
             Text(now.format(DateTimeFormatter.ofPattern("HH:mm:ss")),
                 style = MaterialTheme.typography.titleLarge)
+            IconButton(onSettings) { Icon(Icons.Filled.Settings, "Settings") }
         }
         Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.primary))
-        Text("Phase 1 build is running.", Modifier.padding(20.dp))
+        Text("DEMO: simulated data, nothing is sent to a server.", Modifier.padding(20.dp),
+            color = MaterialTheme.colorScheme.primary)
     }
 }
