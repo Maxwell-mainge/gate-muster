@@ -22,7 +22,9 @@ fun AppNavigation(container: AppContainer) {
     NavHost(nav, startDestination = start ?: return) {
         composable("gate") {
             val vm: GateViewModel = viewModel(factory = viewModelFactory {
-                initializer { GateViewModel(container.repository) }
+                initializer { GateViewModel(
+                    container.repository, { container.settings.load().autoPunch }, container.unconfirmed
+                ) }
             })
             GateScreen(vm, onSettings = { nav.navigate("settings") { launchSingleTop = true } })
         }

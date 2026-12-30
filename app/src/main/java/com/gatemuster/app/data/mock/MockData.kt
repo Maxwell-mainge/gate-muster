@@ -38,6 +38,8 @@ fun mockLookup(id: String): LookupResult {
         "DEMO005" -> Failed("INACTIVE", "Grace Njeri's account is inactive.")
         "DEMO007" -> Failed("REPLACED", "This casual was replaced on the requisition.")
         "DEMO008" -> Failed("REQUISITION_NOT_APPROVED", "The requisition is awaiting approval.")
+        "DEMO009" -> found(9, "Amina Hassan", PunchState.READY_FOR_CLOCK_IN)
+        "DEMO010" -> found(10, "Brian Kiptoo", PunchState.READY_FOR_CLOCK_IN)
         "OFFLINE" -> Failed("NETWORK", "Could not reach the server.")
         "NOPERM" -> Failed("PERMISSION_DENIED", "This account cannot mark gate muster.")
         else -> Failed("NOT_FOUND", "No casual matches this National ID.")

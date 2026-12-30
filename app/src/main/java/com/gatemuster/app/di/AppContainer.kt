@@ -8,5 +8,6 @@ import com.gatemuster.app.domain.repository.GateMusterRepository
 
 class AppContainer(context: Context) {
     val settings = SettingsStore(context.applicationContext, CryptoManager())
+    val unconfirmed = mutableSetOf<String>()
     val repository: GateMusterRepository = MockGateMusterRepository()
 }

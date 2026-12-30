@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gatemuster.app.domain.model.LookupResult
+import com.gatemuster.app.domain.model.PunchResult
 import com.gatemuster.app.domain.model.PunchState
 import com.gatemuster.app.presentation.theme.*
 import java.time.LocalDate
@@ -20,9 +21,9 @@ private val titles = mapOf(
     "REPLACED" to "Replaced mid-requisition", "REQUISITION_NOT_APPROVED" to "Requisition not approved",
     "DOUBLE_TAP" to "Double punch rejected", "NO_CLOCK_IN" to "No check-in found",
     "ID_MISMATCH" to "ID does not match assignment", "INVALID_ACTION" to "Access denied",
-    "PERMISSION_DENIED" to "No gate muster access", "NETWORK" to "Network error"
+    "PERMISSION_DENIED" to "No gate muster access", "NETWORK" to "Network error", "UNCONFIRMED" to "Punch not confirmed"
 )
-private val noAdvice = setOf("INVALID_INPUT", "INVALID_ACTION", "PERMISSION_DENIED", "NETWORK")
+private val noAdvice = setOf("INVALID_INPUT", "INVALID_ACTION", "PERMISSION_DENIED", "NETWORK", "UNCONFIRMED")
 
 private fun LocalDate.pretty() = format(DateTimeFormatter.ofPattern("d MMM yyyy"))
 
@@ -57,10 +58,27 @@ fun ResultCard(result: LookupResult) {
                     timeIn?.let { Text("Time in: $it") }
                     timeOut?.let { Text("Time out: $it") }
                     Text(message, fontWeight = FontWeight.SemiBold)
-                    actionLabel?.let { Text("Next action: $it (recording arrives in phase 4)") }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun SuccessCard(s: PunchResult.Success) = Card(
+    Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+    colors = CardDefaults.cardColors(containerColor = Color.White),
+    border = BorderStroke(2.dp, StatusSuccess)
+) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("\u2713 ${s.actionLabel} at ${s.punchTime}", color = StatusSuccess,
+            style = MaterialTheme.typography.titleLarge)
+        Heading(s.employee.name)
+        Text("National ID: ${s.employee.nationalId}")
+        Text("${s.assignment.designation}, ${s.assignment.department}")
+        Text("REQ-${s.assignment.requisitionId}")
+        Text("${s.assignment.start.pretty()} to ${s.assignment.end.pretty()}")
+        Text("Work date: ${s.workDate.pretty()}" + if (s.overnight) " (Overnight)" else "")
     }
 }
 

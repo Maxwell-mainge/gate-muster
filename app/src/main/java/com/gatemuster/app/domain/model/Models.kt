@@ -21,3 +21,15 @@ sealed interface LookupResult {
 
     data class Failed(val code: String, val message: String) : LookupResult
 }
+
+sealed interface PunchResult {
+    data class Success(
+        val employee: Employee, val assignment: Assignment, val actionLabel: String,
+        val workDate: LocalDate, val punchTime: String, val overnight: Boolean
+    ) : PunchResult
+
+    data class Failed(val code: String, val message: String) : PunchResult
+
+    /** The server may or may not have recorded the punch. */
+    data object ConnectionLost : PunchResult
+}
